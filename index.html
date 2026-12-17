@@ -1074,6 +1074,21 @@
         var spacer = document.getElementById('tgSpacer');
         var safeTop = 0;
 
+        if (tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) {
+          safeTop = tg.contentSafeAreaInset.top;
+        } else if (tg.safeAreaInset && tg.safeAreaInset.top) {
+          safeTop = tg.safeAreaInset.top;
+        }
+
+        if (spacer) {
+          spacer.style.height = safeTop + 'px';
+        }
+      }
+    }
+
+    applyTelegramSafeArea();
+    window.addEventListener('resize', applyTelegramSafeArea);
+
     // Начальные значения (1 месяц — 5 000 ₽)
     var currentPlanId = '1m';
     var currentPlanName = '1 месяц';
