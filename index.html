@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>chutzpah.sys — Оплата подписки</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --w95-bg: #008080;
+      --w95-silver: #C0C0C0;
+      --w95-light: #FFFFFF;
+      --w95-hilite: #DFDFDF;
+      --w95-shadow: #808080;
+      --w95-dark: #000000;
+      --w95-navy: #000080;
+      --w95-navy-2: #1084D0;
+      --tg-safe-top: env(safe-area-inset-top, 0px);
+      --tg-safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--w95-bg);
+      color: var(--w95-dark);
+      font-family: "MS Sans Serif", "Tahoma", "Arial", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: none;
+    }
+
+    /* Обои рабочего стола: сначала пробуем wallpaper.jpg из корня репозитория */
+    .w95-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: var(--w95-bg);
+      background-image: url("wallpaper.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+
+    /* Фолбэк, если wallpaper.jpg ещё не загружен в репо */
+    .w95-wallpaper.is-fallback {
+      background-image:
+        linear-gradient(180deg, rgba(16, 86, 176, 0.72) 0%, rgba(115, 178, 224, 0.55) 58%, rgba(44, 118, 28, 0.85) 58.5%, rgba(28, 86, 16, 0.95) 100%);
+    }
+
+    .mono-ui {
+      font-family: "Courier New", monospace;
+    }
+
+    .tg-top-spacer {
+      width: 100%;
+      height: var(--tg-safe-top);
+      background-color: #000000;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+    }
+
+    /* Классическое окно Windows 95 */
+    .w95-window {
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow:
+        inset 1px 1px 0 var(--w95-hilite),
+        inset -1px -1px 0 var(--w95-shadow),
+        3px 3px 0 rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    /* Тёмное окно-терминал в стиле Win95 */
+    .w95-console-window {
+      background-color: #08080A;
+      color: #F2F2F2;
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow:
+        inset 1px 1px 0 var(--w95-hilite),
+        inset -1px -1px 0 var(--w95-shadow),
+        3px 3px 0 rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+
+    /* Строка заголовка Windows 95 */
+    .w95-titlebar {
+      background: linear-gradient(90deg, var(--w95-navy) 0%, var(--w95-navy-2) 100%);
+      color: var(--w95-light);
+      padding: 3px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      user-select: none;
+    }
+
+    /* Кнопки управления окном (_ □ ×) */
+    .w95-cap-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .w95-cap-btn {
+      width: 16px;
+      height: 14px;
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 1px solid var(--w95-light);
+      border-left: 1px solid var(--w95-light);
+      border-right: 1px solid var(--w95-dark);
+      border-bottom: 1px solid var(--w95-dark);
+      box-shadow: inset -1px -1px 0 var(--w95-shadow);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .w95-cap-btn:active {
+      border-top: 1px solid var(--w95-dark);
+      border-left: 1px solid var(--w95-dark);
+      border-right: 1px solid var(--w95-light);
+      border-bottom: 1px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-shadow);
+      padding-top: 1px;
+    }
+
+    /* Вдавленная панель (sunken) */
+    .w95-sunken {
+      background-color: var(--w95-silver);
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-dark);
+    }
+
+    .w95-field-box {
+      background-color: var(--w95-light);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-dark);
+    }
+
+    /* Кнопка Windows 95 */
+    .w95-btn {
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow: inset -1px -1px 0 var(--w95-shadow);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .w95-btn:active:not(:disabled) {
+      border-top: 2px solid var(--w95-dark);
+      border-left: 2px solid var(--w95-dark);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-shadow);
+      padding-top: 1px;
+    }
+
+    .w95-btn-primary {
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow:
+        inset 0 0 0 1px var(--w95-dark),
+        inset -2px -2px 0 var(--w95-shadow);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 700;
+    }
+
+    .w95-btn-primary:active:not(:disabled) {
+      border-top: 2px solid var(--w95-dark);
+      border-left: 2px solid var(--w95-dark);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-shadow);
+    }
+
+    .w95-btn-primary:disabled,
+    .w95-btn-primary.is-disabled {
+      color: var(--w95-shadow);
+      text-shadow: 1px 1px 0 var(--w95-light);
+      cursor: not-allowed;
+    }
+
+    /* Строка выбора тарифа / способа оплаты */
+    .w95-select-row {
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-shadow);
+      border-bottom: 2px solid var(--w95-shadow);
+      cursor: pointer;
+    }
+
+    .w95-select-row.selected {
+      background-color: #DCDCD8;
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-dark);
+    }
+
+    /* Оригинальная закреплённая панель задач Windows 95 внизу */
+    .w95-taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      padding: 3px 4px calc(3px + var(--tg-safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .w95-start-btn {
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow: inset -1px -1px 0 var(--w95-shadow);
+      padding: 2px 6px;
+      height: 24px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .w95-start-btn:active,
+    .w95-start-btn.active {
+      border-top: 2px solid var(--w95-dark);
+      border-left: 2px solid var(--w95-dark);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-shadow);
+      padding-top: 3px;
+    }
+
+    .w95-task-item {
+      flex: 1;
+      min-width: 0;
+      height: 24px;
+      background-color: var(--w95-silver);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow: inset -1px -1px 0 var(--w95-shadow);
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .w95-task-item.active-task {
+      background-color: #DCDCD8;
+      border-top: 2px solid var(--w95-dark);
+      border-left: 2px solid var(--w95-dark);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-shadow);
+    }
+
+    .w95-tray {
+      height: 24px;
+      background-color: var(--w95-silver);
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      padding: 0 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--w95-dark);
+      flex-shrink: 0;
+    }
+
+    /* Меню «Пуск» в стиле Windows 95 */
+    .w95-start-menu {
+      position: fixed;
+      left: 4px;
+      bottom: calc(32px + var(--tg-safe-bottom));
+      z-index: 45;
+      width: 210px;
+      display: none;
+    }
+
+    .w95-start-menu.open {
+      display: block;
+    }
+
+    .w95-start-banner {
+      width: 24px;
+      background: linear-gradient(180deg, #000080 0%, #1084D0 75%, #000080 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      user-select: none;
+    }
+
+    .page-step {
+      display: none;
+    }
+
+    .page-step.active {
+      display: block;
+    }
+
+    .sys-toast {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(36px + var(--tg-safe-bottom));
+      z-index: 50;
+      display: none;
+    }
+
+    .sys-toast.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col">
+
+  <!-- Обои Windows 95 (подтягивают wallpaper.jpg из корня репозитория) -->
+  <div id="w95Wallpaper" class="w95-wallpaper is-fallback"></div>
+  <img
+    src="wallpaper.jpg"
+    alt=""
+    class="hidden"
+    onload="document.getElementById('w95Wallpaper').classList.remove('is-fallback');"
+    onerror="this.remove();"
+  >
+
+  <div id="tgSpacer" class="tg-top-spacer"></div>
+
+  <!-- Верхнее окно логотипа и статуса (подтягивает logo.png из корня репозитория) -->
+  <header class="relative z-10 w-full max-w-xl mx-auto px-2.5 pt-2.5 pb-1.5">
+    <div class="w95-console-window">
+      <div class="w95-titlebar">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="mono-ui text-[11px] font-bold truncate">chutzpah.sys</span>
+        </div>
+        <div class="w95-cap-group">
+          <span class="w95-cap-btn" onclick="showSysNotice('chutzpah.sys работает в фоне.')">_</span>
+          <span class="w95-cap-btn" onclick="showSysNotice('Разрешение экрана: 100%.')">□</span>
+          <span class="w95-cap-btn" onclick="showSysNotice('Нельзя закрыть системный модуль.')">×</span>
+        </div>
+      </div>
+
+      <div class="p-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 bg-[#080808] border border-[#808080] flex items-center justify-center shrink-0 overflow-hidden">
+            <!-- Фолбэк-логотип, если logo.png ещё не закинут в репо -->
+            <svg id="fallbackLogoSvg" viewBox="0 0 24 24" class="w-9 h-9 block" shape-rendering="crispEdges">
+              <rect x="6" y="2" width="12" height="1" fill="#C0C0C0"/>
+              <rect x="4" y="3" width="2" height="1" fill="#C0C0C0"/>
+              <rect x="18" y="3" width="2" height="1" fill="#C0C0C0"/>
+              <rect x="2" y="6" width="1" height="12" fill="#C0C0C0"/>
+              <rect x="21" y="6" width="1" height="12" fill="#C0C0C0"/>
+              <rect x="6" y="21" width="12" height="1" fill="#C0C0C0"/>
+              <rect x="6" y="3" width="6" height="18" fill="#0038FF"/>
+              <rect x="4" y="4" width="2" height="16" fill="#0038FF"/>
+              <rect x="6" y="5" width="3" height="2" fill="#FFFFFF"/>
+              <rect x="5" y="7" width="4" height="2" fill="#C0C0C0"/>
+              <rect x="8" y="13" width="2" height="4" fill="#C6FF00"/>
+              <rect x="12" y="3" width="6" height="18" fill="#090D1A"/>
+              <rect x="12" y="11" width="9" height="1" fill="#C6FF00"/>
+              <rect x="15" y="3" width="1" height="18" fill="#2A56FF"/>
+              <polygon points="14,12 14,21 16.5,19 18.5,22 20,21 18,18 21,18" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+            </svg>
+            <!-- Основной логотип из репозитория: logo.png -->
+            <img
+              src="logo.png"
+              alt="Logo"
+              class="hidden w-full h-full object-cover"
+              onload="this.classList.remove('hidden'); document.getElementById('fallbackLogoSvg').classList.add('hidden');"
+              onerror="this.remove();"
+            >
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-bold tracking-wide text-white leading-none">חוצפה</span>
+              <span class="mono-ui text-[10px] px-1 bg-[#000080] text-[#FFFFFF] border border-[#808080] leading-tight">
+                WIN95
+              </span>
+            </div>
+            <div class="mono-ui text-[11px] text-[#C0C0C0] mt-1 truncate">
+              C:\WINDOWS\SYSTEM\chutzpah.sys
+            </div>
+          </div>
+        </div>
+
+        <div class="text-right shrink-0">
+          <div class="mono-ui text-xs font-bold text-[#C6FF00] leading-none">06:13</div>
+          <div class="mono-ui text-[10px] text-[#C0C0C0] mt-1">READY</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контейнер -->
+  <main class="relative z-10 w-full max-w-xl mx-auto px-2.5 pt-1.5 pb-14 flex-1">
+
+    <!-- ШАГ 1: ТАРИФЫ -->
+    <section id="step-1" class="page-step active">
+      <div class="w95-window">
+        <div class="w95-titlebar">
+          <span class="text-xs font-bold truncate">tariffs.exe — Выберите подписку</span>
+          <div class="w95-cap-group">
+            <span class="w95-cap-btn">_</span>
+            <span class="w95-cap-btn">□</span>
+            <span class="w95-cap-btn">×</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 sm:p-4">
+          <div class="mb-3">
+            <h1 class="text-lg sm:text-xl font-bold text-[#000000] leading-tight mb-1">
+              Выберите подписку
+            </h1>
+            <p class="text-xs sm:text-sm text-[#000000] leading-snug">
+              Доступ к закрытому сообществу.
+            </p>
+          </div>
+
+          <div class="w95-sunken p-2 mb-4">
+            <div
+              id="plan-group"
+              class="w95-select-row selected p-3 flex items-center justify-between gap-3"
+              onclick="selectPlan('group', 'Групповой', 5000, 59.5, this)"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-3.5 h-3.5 rounded-full bg-white border border-[#808080] flex items-center justify-center shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#000000] block"></span>
+                </span>
+                <span class="text-sm font-bold text-[#000000] truncate">
+                  Групповой
+                </span>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="text-sm sm:text-base font-bold text-[#000000] leading-tight">
+                  5 000 ₽
+                </div>
+                <div class="text-xs text-[#000000] mt-0.5">
+                  59.50$ / мес
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="w95-btn-primary w-full py-2.5 px-4 text-sm font-bold"
+            onclick="goToStep2()"
+          >
+            Продолжить
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ШАГ 2: ОПЛАТА -->
+    <section id="step-2" class="page-step">
+      <div class="mb-2">
+        <button
+          type="button"
+          class="w95-btn px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1"
+          onclick="goToStep1()"
+        >
+          <span>← Назад к тарифам</span>
+        </button>
+      </div>
+
+      <div class="w95-window">
+        <div class="w95-titlebar">
+          <span class="text-xs font-bold truncate">checkout.exe — Оплата подписки</span>
+          <div class="w95-cap-group">
+            <span class="w95-cap-btn" onclick="goToStep1()">_</span>
+            <span class="w95-cap-btn">□</span>
+            <span class="w95-cap-btn" onclick="goToStep1()">×</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 sm:p-4">
+          <div class="w95-field-box p-3.5 mb-3.5 text-center">
+            <span class="block text-xs text-[#000000] mb-1">Итого к оплате</span>
+            <span id="receiptTotal" class="text-2xl sm:text-3xl font-bold text-[#000000]">
+              5 000 ₽
+            </span>
+          </div>
+
+          <div class="w95-sunken p-2 mb-3.5 space-y-1.5">
+            <div
+              class="w95-select-row selected p-2.5 flex items-center justify-between gap-2"
+              onclick="selectMethod('card_ru', this)"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="method-radio w-3.5 h-3.5 rounded-full bg-white border border-[#808080] flex items-center justify-center shrink-0">
+                  <span class="method-dot w-1.5 h-1.5 rounded-full bg-[#000000] block"></span>
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-[#000000] truncate">
+                  Российская карта
+                </span>
+              </div>
+              <span id="badgeRu" class="text-xs sm:text-sm font-bold text-[#000000] shrink-0">
+                5 000 ₽
+              </span>
+            </div>
+
+            <div
+              class="w95-select-row p-2.5 flex items-center justify-between gap-2"
+              onclick="selectMethod('card_foreign', this)"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="method-radio w-3.5 h-3.5 rounded-full bg-white border border-[#808080] flex items-center justify-center shrink-0">
+                  <span class="method-dot w-1.5 h-1.5 rounded-full bg-transparent block"></span>
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-[#000000] truncate">
+                  Зарубежная карта
+                </span>
+              </div>
+              <span id="badgeForeign" class="text-xs sm:text-sm font-bold text-[#000000] shrink-0">
+                59.50$
+              </span>
+            </div>
+
+            <div
+              class="w95-select-row p-2.5 flex items-center justify-between gap-2"
+              onclick="selectMethod('usdt', this)"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="method-radio w-3.5 h-3.5 rounded-full bg-white border border-[#808080] flex items-center justify-center shrink-0">
+                  <span class="method-dot w-1.5 h-1.5 rounded-full bg-transparent block"></span>
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-[#000000] truncate">
+                  USDT (Криптовалюта)
+                </span>
+              </div>
+              <span id="badgeUsdt" class="text-xs sm:text-sm font-bold text-[#000000] shrink-0">
+                59.50 USDT
+              </span>
+            </div>
+          </div>
+
+          <div class="w95-sunken p-3 mb-4 bg-[#C0C0C0]">
+            <label class="flex items-start gap-2 text-xs text-[#000000] leading-snug cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="agreeTerms"
+                onchange="togglePayButtonState()"
+                class="w-4 h-4 mt-0.5 accent-[#000080] shrink-0 cursor-pointer"
+              >
+              <span>
+                Я принимаю условия
+                <span
+                  class="text-[#000080] font-bold underline cursor-pointer"
+                  onclick="goToStep3(event)"
+                >Пользовательского соглашения</span>.
+              </span>
+            </label>
+          </div>
+
+          <button
+            type="button"
+            id="mainPayBtn"
+            class="w95-btn-primary is-disabled w-full py-2.5 px-4 text-sm font-bold"
+            onclick="handlePayAction()"
+            disabled
+          >
+            Оплатить 5 000 ₽
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ШАГ 3: ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ -->
+    <section id="step-3" class="page-step">
+      <div class="mb-2">
+        <button
+          type="button"
+          class="w95-btn px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1"
+          onclick="goToStep2()"
+        >
+          <span>← Вернуться к оплате</span>
+        </button>
+      </div>
+
+      <div class="w95-window">
+        <div class="w95-titlebar">
+          <span class="text-xs font-bold truncate">eula.txt — Пользовательское соглашение</span>
+          <div class="w95-cap-group">
+            <span class="w95-cap-btn" onclick="goToStep2()">_</span>
+            <span class="w95-cap-btn">□</span>
+            <span class="w95-cap-btn" onclick="goToStep2()">×</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 sm:p-4">
+          <h1 class="text-lg sm:text-xl font-bold text-[#000000] mb-3">
+            Пользовательское соглашение
+          </h1>
+
+          <div class="w95-field-box p-3 space-y-3 text-xs sm:text-sm text-[#000000] leading-relaxed">
+            <p class="m-0">
+              Нажимая кнопку «Оплатить», Пользователь соглашается с тем, что в случае технического сбоя сети TON или TRC-20 его физическое тело переходит в бессрочную аренду ПАО «Ростелеком» для использования в качестве пассивного ретранслятора сигнала 5G.
+            </p>
+            <p class="m-0">
+              Пользователь безоговорочно признает свое лицо общественным достоянием и дает согласие на генерацию дипфейков, где он рекламирует курсы успешного успеха, микрозаймы под 900% годовых или плачет под грустный фонк. Право оспаривания внешности аннулируется.
+            </p>
+            <p class="m-0">
+              Совершая акцепт оферты и переходя к процедуре транзакции, Пользователь добровольно, полностью и безоговорочно признает себя гоем. Данный процессуальный статус наделяет Пользователя исключительной обязанностью своевременно оплачивать тарифные периоды, не задавать лишних вопросов и неукоснительно соблюдать все указания Ребе. Любые попытки оспорить статус юридической силы не имеют.
+            </p>
+            <p class="m-0">
+              Даю безоговорочное согласие на то, чтобы Янцен Евгений Равилевич, далее именуемый Ребе, продал абсолютно любые мои персональные и биометрические данные на любых теневых форумах в даркнете по рыночному курсу Monero. Попытка любого протеста карается изгнанием.
+            </p>
+            <p class="m-0">
+              Пользователь выражает полное согласие на получение ежедневной маркетинговой рассылки и персональных посланий от Ребе непосредственно во сне (фаза быстрого сна, REM-фаза). Отписаться от сонных видений невозможно.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="w95-btn-primary w-full py-2.5 px-4 text-sm font-bold mt-4"
+            onclick="goToStep2()"
+          >
+            Вернуться к оплате
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Меню «Пуск» -->
+  <div id="w95StartMenu" class="w95-start-menu w95-window">
+    <div class="flex">
+      <div class="w95-start-banner">Windows95</div>
+      <div class="flex-1 p-1.5 space-y-1">
+        <button type="button" class="w95-btn w-full text-left px-2 py-1.5 text-xs font-bold" onclick="goToStep1(); toggleStartMenu(false);">
+          1. Тарифы
+        </button>
+        <button type="button" class="w95-btn w-full text-left px-2 py-1.5 text-xs font-bold" onclick="goToStep2(); toggleStartMenu(false);">
+          2. Оплата
+        </button>
+        <button type="button" class="w95-btn w-full text-left px-2 py-1.5 text-xs font-bold" onclick="goToStep3(); toggleStartMenu(false);">
+          3. Соглашение
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Системный тост без alert() -->
+  <div id="sysToast" class="sys-toast" role="status" aria-live="polite">
+    <div class="w95-window p-2 flex items-center justify-between gap-2">
+      <span id="sysToastText" class="text-xs font-bold text-[#000000]"></span>
+      <button type="button" class="w95-cap-btn" onclick="hideSysNotice()">×</button>
+    </div>
+  </div>
+
+  <!-- Закреплённая нижняя панель задач Windows 95 -->
+  <footer class="w95-taskbar">
+    <button
+      id="w95StartBtn"
+      type="button"
+      class="w95-start-btn"
+      onclick="toggleStartMenu()"
+    >
+      <!-- Классический пиксельный флаг Start -->
+      <svg width="14" height="14" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="2" width="5" height="4" fill="#FF0000"/>
+        <rect x="7" y="2" width="5" height="4" fill="#00AA00"/>
+        <rect x="1" y="7" width="5" height="4" fill="#0000FF"/>
+        <rect x="7" y="7" width="5" height="4" fill="#FFCC00"/>
+      </svg>
+      <span>Пуск</span>
+    </button>
+
+    <div id="taskbarActiveWindow" class="w95-task-item active-task" onclick="goToStep1()">
+      <span class="mono-ui text-[10px]">■</span>
+      <span id="taskbarTitle" class="truncate">tariffs.exe — חוצפה</span>
+    </div>
+
+    <div class="w95-tray mono-ui">
+      <span title="Sound">🔊</span>
+      <span class="font-bold">06:13</span>
+    </div>
+  </footer>
+
+  <script>
+    var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    var toastTimer = null;
+
+    function showSysNotice(message) {
+      var toast = document.getElementById('sysToast');
+      var textEl = document.getElementById('sysToastText');
+      if (!toast || !textEl) return;
+      textEl.innerText = message;
+      toast.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove('visible');
+      }, 2500);
+    }
+
+    function hideSysNotice() {
+      var toast = document.getElementById('sysToast');
+      if (toast) toast.classList.remove('visible');
+    }
+
+    function toggleStartMenu(forceState) {
+      var menu = document.getElementById('w95StartMenu');
+      var btn = document.getElementById('w95StartBtn');
+      if (!menu || !btn) return;
+      var nextOpen = typeof forceState === 'boolean' ? forceState : !menu.classList.contains('open');
+      if (nextOpen) {
+        menu.classList.add('open');
+        btn.classList.add('active');
+      } else {
+        menu.classList.remove('open');
+        btn.classList.remove('active');
+      }
+    }
+
+    function setTaskbarTitle(title) {
+      var el = document.getElementById('taskbarTitle');
+      if (el) el.innerText = title;
+    }
+
+    function applyTelegramSafeArea() {
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#000000');
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#008080');
+        } catch (e) {}
+
+        var spacer = document.getElementById('tgSpacer');
+        var safeTop = 0;
+
+        if (tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) {
+          safeTop = tg.contentSafeAreaInset.top;
+        } else if (tg.safeAreaInset && tg.safeAreaInset.top) {
+          safeTop = tg.safeAreaInset.top;
+        }
+
+        if (spacer) {
+          spacer.style.height = safeTop + 'px';
+        }
+      }
+    }
+
+    applyTelegramSafeArea();
+    window.addEventListener('resize', applyTelegramSafeArea);
+
+    // Начальные значения (Групповой)
+    var currentPlanId = 'group';
+    var currentPlanName = 'Групповой';
+    var currentRub = 5000;
+    var currentUsd = 59.5;
+    var currentMethod = 'card_ru';
+
+    // Мультивалютные ссылки Lava.top
+    var LAVA_LINKS = {
+      'group': 'https://app.lava.top/products/585934d8-c5d7-451a-a2de-52849128860f'
+    };
+
+    // Ссылки на оплату через CryptoBot (USDT)
+    var CRYPTO_LINKS = {
+      'group': 'https://t.me/send?start=IVEP22TPWyfz'
+    };
+
+    function hideAllSteps() {
+      document.getElementById('step-1').classList.remove('active');
+      document.getElementById('step-2').classList.remove('active');
+      document.getElementById('step-3').classList.remove('active');
+    }
+
+    function selectPlan(id, name, rub, usd, el) {
+      currentPlanId = id;
+      currentPlanName = name;
+      currentRub = rub;
+      currentUsd = usd;
+
+      var cards = document.querySelectorAll('.w95-select-row[id^="plan-"]');
+      cards.forEach(function (card) { card.classList.remove('selected'); });
+      if (el) el.classList.add('selected');
+
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    }
+
+    function goToStep1() {
+      toggleStartMenu(false);
+      hideAllSteps();
+      document.getElementById('step-1').classList.add('active');
+      setTaskbarTitle('tariffs.exe — חוצפה');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tg && tg.BackButton) tg.BackButton.hide();
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    }
+
+    function goToStep2() {
+      toggleStartMenu(false);
+      document.getElementById('receiptTotal').innerText = currentRub.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('badgeRu').innerText = currentRub.toLocaleString('ru-RU') + ' ₽';
+
+      var usdFormatted = currentUsd.toFixed(2).replace('.00', '');
+      document.getElementById('badgeForeign').innerText = usdFormatted + '$';
+      document.getElementById('badgeUsdt').innerText = usdFormatted + ' USDT';
+
+      hideAllSteps();
+      document.getElementById('step-2').classList.add('active');
+      setTaskbarTitle('checkout.exe — Оплата');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      togglePayButtonState();
+
+      if (tg && tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(goToStep1);
+      }
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    }
+
+    function goToStep3(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      toggleStartMenu(false);
+      hideAllSteps();
+      document.getElementById('step-3').classList.add('active');
+      setTaskbarTitle('eula.txt — Соглашение');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tg && tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(goToStep2);
+      }
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    }
+
+    function selectMethod(method, el) {
+      currentMethod = method;
+
+      var rows = document.querySelectorAll('#step-2 .w95-select-row');
+      rows.forEach(function (row) {
+        row.classList.remove('selected');
+        var dot = row.querySelector('.method-dot');
+        if (dot) dot.style.backgroundColor = 'transparent';
+      });
+
+      if (el) {
+        el.classList.add('selected');
+        var activeDot = el.querySelector('.method-dot');
+        if (activeDot) activeDot.style.backgroundColor = '#000000';
+      }
+
+      togglePayButtonState();
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    }
+
+    function togglePayButtonState() {
+      var agree = document.getElementById('agreeTerms').checked;
+      var btn = document.getElementById('mainPayBtn');
+
+      var priceText = '';
+      var usdFormatted = currentUsd.toFixed(2).replace('.00', '');
+
+      if (currentMethod === 'card_foreign') {
+        priceText = usdFormatted + ' $';
+      } else if (currentMethod === 'usdt') {
+        priceText = usdFormatted + ' USDT';
+      } else {
+        priceText = currentRub.toLocaleString('ru-RU') + ' ₽';
+      }
+
+      if (agree) {
+        btn.classList.remove('is-disabled');
+        btn.removeAttribute('disabled');
+        btn.innerText = 'Оплатить ' + priceText;
+      } else {
+        btn.classList.add('is-disabled');
+        btn.setAttribute('disabled', 'true');
+        btn.innerText = 'Оплатить ' + priceText;
+      }
+    }
+
+    function handlePayAction() {
+      var agree = document.getElementById('agreeTerms').checked;
+      if (!agree) return;
+
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+
+      var link = '';
+      if (currentMethod === 'usdt') {
+        link = CRYPTO_LINKS[currentPlanId];
+        if (tg && typeof tg.openTelegramLink === 'function') {
+          tg.openTelegramLink(link);
+        } else {
+          window.location.href = link;
+        }
+      } else {
+        link = LAVA_LINKS[currentPlanId];
+        if (tg && typeof tg.openLink === 'function') {
+          tg.openLink(link);
+        } else {
+          window.location.href = link;
+        }
+      }
+    }
+  </script>
+</body>
+</html>
