@@ -383,6 +383,44 @@
     .sys-toast.visible {
       display: block;
     }
+
+    /* Ретро-видеоплеер Windows 95 */
+    .w95-player-screen {
+      background-color: #000000;
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .w95-scrubber {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 14px;
+      background: var(--w95-silver);
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      cursor: pointer;
+    }
+
+    .w95-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 16px;
+      background: var(--w95-silver);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col">
@@ -399,24 +437,24 @@
 
   <div id="tgSpacer" class="tg-top-spacer"></div>
 
-  <!-- Верхнее окно логотипа и статуса (подтягивает IMG_1357.png из корня репозитория) -->
+  <!-- Шапка: chutzpah.sys как ТГ-канал -->
   <header class="relative z-10 w-full max-w-xl mx-auto px-2.5 pt-2.5 pb-1.5">
     <div class="w95-console-window">
       <div class="w95-titlebar">
         <div class="flex items-center gap-1.5 min-w-0">
-          <span class="mono-ui text-[11px] font-bold truncate">chutzpah.sys</span>
+          <span class="mono-ui text-[11px] font-bold truncate">telegram_channel.exe — <span class="text-[#C6FF00]">chutzpah.sys</span></span>
         </div>
         <div class="w95-cap-group">
-          <span class="w95-cap-btn" onclick="showSysNotice('chutzpah.sys работает в фоне.')">_</span>
-          <span class="w95-cap-btn" onclick="showSysNotice('Разрешение экрана: 100%.')">□</span>
+          <span class="w95-cap-btn" onclick="showSysNotice('Канал chutzpah.sys активен.')">_</span>
+          <span class="w95-cap-btn" onclick="showSysNotice('Формат: закрытый канал TG.')">□</span>
           <span class="w95-cap-btn" onclick="showSysNotice('Нельзя закрыть системный модуль.')">×</span>
         </div>
       </div>
 
-      <div class="p-2.5 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 bg-[#080808] border border-[#808080] flex items-center justify-center shrink-0 overflow-hidden">
-            <!-- Фолбэк-логотип, если IMG_1357.png ещё не закинут в репо -->
+      <div class="p-2.5 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Аватар канала (IMG_1357.png + фолбэк SVG) -->
+          <div class="w-12 h-12 rounded-full bg-[#080808] border-2 border-[#808080] flex items-center justify-center shrink-0 overflow-hidden" style="border-radius: 9999px !important;">
             <svg id="fallbackLogoSvg" viewBox="0 0 24 24" class="w-9 h-9 block" shape-rendering="crispEdges">
               <rect x="6" y="2" width="12" height="1" fill="#C0C0C0"/>
               <rect x="4" y="3" width="2" height="1" fill="#C0C0C0"/>
@@ -434,10 +472,9 @@
               <rect x="15" y="3" width="1" height="18" fill="#2A56FF"/>
               <polygon points="14,12 14,21 16.5,19 18.5,22 20,21 18,18 21,18" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
             </svg>
-            <!-- Основной логотип из репозитория: IMG_1357.png -->
             <img
               src="IMG_1357.png"
-              alt="Logo"
+              alt="chutzpah.sys"
               class="hidden w-full h-full object-cover"
               onload="this.classList.remove('hidden'); document.getElementById('fallbackLogoSvg').classList.add('hidden');"
               onerror="this.remove();"
@@ -445,34 +482,39 @@
           </div>
 
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-lg font-bold tracking-wide text-white leading-none">חוצפה</span>
-              <span class="mono-ui text-[10px] px-1 bg-[#000080] text-[#FFFFFF] border border-[#808080] leading-tight">
-                WIN95
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="mono-ui text-sm sm:text-base font-bold text-[#C6FF00] leading-tight truncate">
+                chutzpah.sys
+              </span>
+              <span class="mono-ui text-[10px] px-1.5 py-0.5 bg-[#000080] text-[#FFFFFF] border border-[#808080] leading-none">
+                TG CHANNEL
               </span>
             </div>
             <div class="mono-ui text-[11px] text-[#C0C0C0] mt-1 truncate">
-              C:\WINDOWS\SYSTEM\chutzpah.sys
+              <span class="text-[#C6FF00]">@chutzpah_sys</span> · закрытый канал · 06:13
             </div>
           </div>
         </div>
 
-        <div class="text-right shrink-0">
-          <div class="mono-ui text-xs font-bold text-[#C6FF00] leading-none">06:13</div>
-          <div class="mono-ui text-[10px] text-[#C0C0C0] mt-1">READY</div>
-        </div>
+        <button
+          type="button"
+          class="w95-btn px-2.5 py-1 text-[11px] font-bold shrink-0"
+          onclick="showSysNotice('Доступ к каналу открывается сразу после оплаты.')"
+        >
+          КАНАЛ
+        </button>
       </div>
     </div>
   </header>
 
   <!-- Основной контейнер -->
-  <main class="relative z-10 w-full max-w-xl mx-auto px-2.5 pt-1.5 pb-14 flex-1">
+  <main class="relative z-10 w-full max-w-xl mx-auto px-2.5 pt-1.5 pb-14 flex-1 space-y-3">
 
-    <!-- ШАГ 1: ТАРИФЫ -->
+    <!-- ШАГ 1: ТАРИФ И ВЫБОР СРОКА -->
     <section id="step-1" class="page-step active">
       <div class="w95-window">
         <div class="w95-titlebar">
-          <span class="text-xs font-bold truncate">tariffs.exe — Выберите подписку</span>
+          <span class="text-xs font-bold truncate">subscription.exe — Подписка на <span class="text-[#C6FF00]">chutzpah.sys</span></span>
           <div class="w95-cap-group">
             <span class="w95-cap-btn">_</span>
             <span class="w95-cap-btn">□</span>
@@ -483,25 +525,25 @@
         <div class="p-3.5 sm:p-4">
           <div class="mb-3">
             <h1 class="text-lg sm:text-xl font-bold text-[#000000] leading-tight mb-1">
-              Выберите подписку
+              Подписка на канал <span class="mono-ui bg-[#000000] text-[#C6FF00] px-1">chutzpah.sys</span>
             </h1>
             <p class="text-xs sm:text-sm text-[#000000] leading-snug">
-              Доступ к закрытому сообществу.
+              Один тариф — выберите срок доступа:
             </p>
           </div>
 
-          <div class="w95-sunken p-2 mb-4">
+          <div class="w95-sunken p-2 mb-4 space-y-1.5">
             <div
-              id="plan-group"
-              class="w95-select-row selected p-3 flex items-center justify-between gap-3"
-              onclick="selectPlan('group', 'Групповой', 5000, 59.5, this)"
+              id="plan-1m"
+              class="w95-select-row selected p-2.5 flex items-center justify-between gap-3"
+              onclick="selectPlan('1m', '1 месяц', 5000, 59.5, this)"
             >
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-3.5 h-3.5 rounded-full bg-white border border-[#808080] flex items-center justify-center shrink-0">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#000000] block"></span>
+                <span class="plan-radio w-3.5 h-3.5 rounded-full bg-white border border-[#808080] flex items-center justify-center shrink-0">
+                  <span class="plan-dot w-1.5 h-1.5 rounded-full bg-[#000000] block"></span>
                 </span>
                 <span class="text-sm font-bold text-[#000000] truncate">
-                  Групповой
+                  1 месяц
                 </span>
               </div>
 
@@ -509,8 +551,56 @@
                 <div class="text-sm sm:text-base font-bold text-[#000000] leading-tight">
                   5 000 ₽
                 </div>
-                <div class="text-xs text-[#000000] mt-0.5">
-                  59.50$ / мес
+                <div class="text-[11px] text-[#000000] mt-0.5">
+                  59.50$
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="plan-3m"
+              class="w95-select-row p-2.5 flex items-center justify-between gap-3"
+              onclick="selectPlan('3m', '3 месяца', 12000, 142.8, this)"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="plan-radio w-3.5 h-3.5 rounded-full bg-white border border-[#808080] flex items-center justify-center shrink-0">
+                  <span class="plan-dot w-1.5 h-1.5 rounded-full bg-transparent block"></span>
+                </span>
+                <span class="text-sm font-bold text-[#000000] truncate">
+                  3 месяца
+                </span>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="text-sm sm:text-base font-bold text-[#000000] leading-tight">
+                  12 000 ₽
+                </div>
+                <div class="text-[11px] text-[#000000] mt-0.5">
+                  142.80$
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="plan-6m"
+              class="w95-select-row p-2.5 flex items-center justify-between gap-3"
+              onclick="selectPlan('6m', '6 месяцев', 20000, 238.0, this)"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="plan-radio w-3.5 h-3.5 rounded-full bg-white border border-[#808080] flex items-center justify-center shrink-0">
+                  <span class="plan-dot w-1.5 h-1.5 rounded-full bg-transparent block"></span>
+                </span>
+                <span class="text-sm font-bold text-[#000000] truncate">
+                  6 месяцев
+                </span>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="text-sm sm:text-base font-bold text-[#000000] leading-tight">
+                  20 000 ₽
+                </div>
+                <div class="text-[11px] text-[#000000] mt-0.5">
+                  238.00$
                 </div>
               </div>
             </div>
@@ -535,7 +625,7 @@
           class="w95-btn px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1"
           onclick="goToStep1()"
         >
-          <span>← Назад к тарифам</span>
+          <span>← Назад к выбору срока</span>
         </button>
       </div>
 
@@ -551,7 +641,9 @@
 
         <div class="p-3.5 sm:p-4">
           <div class="w95-field-box p-3.5 mb-3.5 text-center">
-            <span class="block text-xs text-[#000000] mb-1">Итого к оплате</span>
+            <span id="receiptPeriodLabel" class="block text-xs text-[#000000] mb-1">
+              Итого к оплате (1 месяц)
+            </span>
             <span id="receiptTotal" class="text-2xl sm:text-3xl font-bold text-[#000000]">
               5 000 ₽
             </span>
@@ -697,6 +789,168 @@
       </div>
     </section>
 
+    <!-- Нижнее окно: ретро-видеоплеер Windows 95 под ролик -->
+    <section aria-label="Видеоплеер" class="w95-window">
+      <div class="w95-titlebar">
+        <span class="text-xs font-bold truncate">mplayer.exe — Media Player [chutzpah_promo.mp4]</span>
+        <div class="w95-cap-group">
+          <span class="w95-cap-btn" onclick="pausePromoVideo()">_</span>
+          <span class="w95-cap-btn" onclick="showSysNotice('Видеоплеер готов к ролику.')">□</span>
+          <span class="w95-cap-btn" onclick="stopPromoVideo()">×</span>
+        </div>
+      </div>
+
+      <div class="p-2.5 space-y-2">
+        <div class="w95-player-screen aspect-video flex items-center justify-center">
+          <video
+            id="promoVideo"
+            src="promo.mp4"
+            playsinline
+            preload="metadata"
+            class="w-full h-full object-contain bg-black"
+            ontimeupdate="syncVideoScrubber()"
+            onloadedmetadata="syncVideoScrubber()"
+            onended="onVideoEnded()"
+            onerror="onVideoSourceMissing()"
+          ></video>
+
+          <!-- Плейсхолдер-экран, пока promo.mp4 не загружен -->
+          <div id="videoPlaceholder" class="mono-ui text-center px-3 py-2 pointer-events-none">
+            <div class="text-xs font-bold text-[#C6FF00]">C:\CHUTZPAH\promo.mp4</div>
+            <div class="text-[11px] text-[#C0C0C0] mt-1">
+              Закинь ролик как promo.mp4 в репо или выбери файл ниже
+            </div>
+          </div>
+        </div>
+
+        <!-- Ползунок перемотки и таймер -->
+        <div class="flex items-center gap-2">
+          <input
+            id="videoScrubber"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            class="w95-scrubber"
+            oninput="scrubPromoVideo(this.value)"
+            aria-label="Перемотка видео"
+          >
+          <span id="videoClock" class="mono-ui text-[11px] font-bold text-[#000000] shrink-0">
+            00:00
+          </span>
+        </div>
+
+        <!-- Кнопки управления плеером в стиле Win95 -->
+        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+          <div class="flex items-center gap-1">
+            <button
+              id="btnPlayPause"
+              type="button"
+              class="w95-btn px-2.5 py-1 text-xs font-bold mono-ui"
+              onclick="togglePlayPromoVideo()"
+            >
+              ▶ Play
+            </button>
+            <button
+              type="button"
+              class="w95-btn px-2 py-1 text-xs font-bold mono-ui"
+              onclick="stopPromoVideo()"
+            >
+              ■ Stop
+            </button>
+          </div>
+
+          <label class="w95-btn px-2.5 py-1 text-xs font-bold cursor-pointer m-0">
+            <span>Загрузить ролик</span>
+            <input
+              type="file"
+              accept="video/*"
+              class="hidden"
+              onchange="loadLocalPromoVideo(this)"
+            >
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Дополнительные 3 окна Win95 под фото и текст -->
+    <section aria-label="Дополнительные окна" class="space-y-3">
+      <!-- Окно 1 -->
+      <article class="w95-window">
+        <div class="w95-titlebar">
+          <span class="text-xs font-bold truncate">psyop.bmp — <span class="text-[#C6FF00]">chutzpah.sys</span></span>
+          <div class="w95-cap-group">
+            <span class="w95-cap-btn">_</span>
+            <span class="w95-cap-btn">□</span>
+            <span class="w95-cap-btn">×</span>
+          </div>
+        </div>
+        <div class="p-2.5 space-y-2">
+          <div class="w95-field-box overflow-hidden bg-black aspect-[4/3] flex items-center justify-center">
+            <img
+              src="card1.jpg"
+              alt="psyop.bmp"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null; this.src='https://placehold.co/640x480/080808/C6FF00?text=psyop.bmp+%28card1.jpg%29';"
+            >
+          </div>
+          <div class="w95-field-box p-2.5 text-xs sm:text-sm text-[#000000] leading-snug">
+            Закинь сюда свою первую картинку как <span class="mono-ui font-bold">card1.jpg</span> и замени этот текст под описание модуля.
+          </div>
+        </div>
+      </article>
+
+      <!-- Окно 2 -->
+      <article class="w95-window">
+        <div class="w95-titlebar">
+          <span class="text-xs font-bold truncate">archive_02.bmp — <span class="text-[#C6FF00]">chutzpah.sys</span></span>
+          <div class="w95-cap-group">
+            <span class="w95-cap-btn">_</span>
+            <span class="w95-cap-btn">□</span>
+            <span class="w95-cap-btn">×</span>
+          </div>
+        </div>
+        <div class="p-2.5 space-y-2">
+          <div class="w95-field-box overflow-hidden bg-black aspect-[4/3] flex items-center justify-center">
+            <img
+              src="card2.jpg"
+              alt="archive_02.bmp"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null; this.src='https://placehold.co/640x480/080808/C6FF00?text=archive_02.bmp+%28card2.jpg%29';"
+            >
+          </div>
+          <div class="w95-field-box p-2.5 text-xs sm:text-sm text-[#000000] leading-snug">
+            Закинь сюда вторую картинку как <span class="mono-ui font-bold">card2.jpg</span> и впиши текст блока.
+          </div>
+        </div>
+      </article>
+
+      <!-- Окно 3 -->
+      <article class="w95-window">
+        <div class="w95-titlebar">
+          <span class="text-xs font-bold truncate">broadcast_03.bmp — <span class="text-[#C6FF00]">chutzpah.sys</span></span>
+          <div class="w95-cap-group">
+            <span class="w95-cap-btn">_</span>
+            <span class="w95-cap-btn">□</span>
+            <span class="w95-cap-btn">×</span>
+          </div>
+        </div>
+        <div class="p-2.5 space-y-2">
+          <div class="w95-field-box overflow-hidden bg-black aspect-[4/3] flex items-center justify-center">
+            <img
+              src="card3.jpg"
+              alt="broadcast_03.bmp"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null; this.src='https://placehold.co/640x480/080808/C6FF00?text=broadcast_03.bmp+%28card3.jpg%29';"
+            >
+          </div>
+          <div class="w95-field-box p-2.5 text-xs sm:text-sm text-[#000000] leading-snug">
+            Закинь сюда третью картинку как <span class="mono-ui font-bold">card3.jpg</span> и добавь свой текст.
+          </div>
+        </div>
+      </article>
+    </section>
+
   </main>
 
   <!-- Меню «Пуск» -->
@@ -731,21 +985,26 @@
       id="w95StartBtn"
       type="button"
       class="w95-start-btn"
-      onclick="toggleStartMenu()"
+      onclick="location.reload()"
+      title="Обновить страницу"
     >
-      <!-- Классический пиксельный флаг Start -->
-      <svg width="14" height="14" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="1" y="2" width="5" height="4" fill="#FF0000"/>
-        <rect x="7" y="2" width="5" height="4" fill="#00AA00"/>
-        <rect x="1" y="7" width="5" height="4" fill="#0000FF"/>
-        <rect x="7" y="7" width="5" height="4" fill="#FFCC00"/>
+      <!-- Классический пиксельный флаг Windows 95 -->
+      <svg width="16" height="14" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="0" y="2" width="1" height="1" fill="#000000"/>
+        <rect x="1" y="1" width="1" height="1" fill="#000000"/>
+        <rect x="2" y="3" width="5" height="4" fill="#FF0000"/>
+        <rect x="8" y="2" width="5" height="4" fill="#00AA00"/>
+        <rect x="2" y="8" width="5" height="4" fill="#0000FF"/>
+        <rect x="8" y="7" width="5" height="4" fill="#FFCC00"/>
       </svg>
       <span>Пуск</span>
     </button>
 
+    <div class="w-[2px] h-5 border-l border-[#808080] border-r border-[#FFFFFF] mx-0.5"></div>
+
     <div id="taskbarActiveWindow" class="w95-task-item active-task" onclick="goToStep1()">
       <span class="mono-ui text-[10px]">■</span>
-      <span id="taskbarTitle" class="truncate">tariffs.exe — חוצפה</span>
+      <span id="taskbarTitle" class="truncate text-[#C6FF00] bg-[#000000] px-1">chutzpah.sys</span>
     </div>
 
     <div class="w95-tray mono-ui">
@@ -791,7 +1050,7 @@
 
     function setTaskbarTitle(title) {
       var el = document.getElementById('taskbarTitle');
-      if (el) el.innerText = title;
+      if (el) el.innerText = 'chutzpah.sys';
     }
 
     function applyTelegramSafeArea() {
@@ -806,36 +1065,25 @@
         var spacer = document.getElementById('tgSpacer');
         var safeTop = 0;
 
-        if (tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) {
-          safeTop = tg.contentSafeAreaInset.top;
-        } else if (tg.safeAreaInset && tg.safeAreaInset.top) {
-          safeTop = tg.safeAreaInset.top;
-        }
-
-        if (spacer) {
-          spacer.style.height = safeTop + 'px';
-        }
-      }
-    }
-
-    applyTelegramSafeArea();
-    window.addEventListener('resize', applyTelegramSafeArea);
-
-    // Начальные значения (Групповой)
-    var currentPlanId = 'group';
-    var currentPlanName = 'Групповой';
+    // Начальные значения (1 месяц — 5 000 ₽)
+    var currentPlanId = '1m';
+    var currentPlanName = '1 месяц';
     var currentRub = 5000;
     var currentUsd = 59.5;
     var currentMethod = 'card_ru';
 
     // Мультивалютные ссылки Lava.top
     var LAVA_LINKS = {
-      'group': 'https://app.lava.top/products/585934d8-c5d7-451a-a2de-52849128860f'
+      '1m': 'https://app.lava.top/products/585934d8-c5d7-451a-a2de-52849128860f',
+      '3m': 'https://app.lava.top/products/585934d8-c5d7-451a-a2de-52849128860f',
+      '6m': 'https://app.lava.top/products/585934d8-c5d7-451a-a2de-52849128860f'
     };
 
     // Ссылки на оплату через CryptoBot (USDT)
     var CRYPTO_LINKS = {
-      'group': 'https://t.me/send?start=IVEP22TPWyfz'
+      '1m': 'https://t.me/send?start=IVEP22TPWyfz',
+      '3m': 'https://t.me/send?start=IVEP22TPWyfz',
+      '6m': 'https://t.me/send?start=IVEP22TPWyfz'
     };
 
     function hideAllSteps() {
@@ -850,9 +1098,18 @@
       currentRub = rub;
       currentUsd = usd;
 
-      var cards = document.querySelectorAll('.w95-select-row[id^="plan-"]');
-      cards.forEach(function (card) { card.classList.remove('selected'); });
-      if (el) el.classList.add('selected');
+      var rows = document.querySelectorAll('#step-1 .w95-select-row');
+      rows.forEach(function (row) {
+        row.classList.remove('selected');
+        var dot = row.querySelector('.plan-dot');
+        if (dot) dot.style.backgroundColor = 'transparent';
+      });
+
+      if (el) {
+        el.classList.add('selected');
+        var activeDot = el.querySelector('.plan-dot');
+        if (activeDot) activeDot.style.backgroundColor = '#000000';
+      }
 
       if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
     }
@@ -861,7 +1118,7 @@
       toggleStartMenu(false);
       hideAllSteps();
       document.getElementById('step-1').classList.add('active');
-      setTaskbarTitle('tariffs.exe — חוצפה');
+      setTaskbarTitle('chutzpah.sys');
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       if (tg && tg.BackButton) tg.BackButton.hide();
@@ -870,10 +1127,12 @@
 
     function goToStep2() {
       toggleStartMenu(false);
+      var periodEl = document.getElementById('receiptPeriodLabel');
+      if (periodEl) periodEl.innerText = 'Итого к оплате (' + currentPlanName + ')';
       document.getElementById('receiptTotal').innerText = currentRub.toLocaleString('ru-RU') + ' ₽';
       document.getElementById('badgeRu').innerText = currentRub.toLocaleString('ru-RU') + ' ₽';
 
-      var usdFormatted = currentUsd.toFixed(2).replace('.00', '');
+      var usdFormatted = currentUsd.toFixed(2).replace(/\.00$/, '');
       document.getElementById('badgeForeign').innerText = usdFormatted + '$';
       document.getElementById('badgeUsdt').innerText = usdFormatted + ' USDT';
 
@@ -934,7 +1193,7 @@
       var btn = document.getElementById('mainPayBtn');
 
       var priceText = '';
-      var usdFormatted = currentUsd.toFixed(2).replace('.00', '');
+      var usdFormatted = currentUsd.toFixed(2).replace(/\.00$/, '');
 
       if (currentMethod === 'card_foreign') {
         priceText = usdFormatted + ' $';
@@ -977,6 +1236,100 @@
           window.location.href = link;
         }
       }
+    }
+
+    // Управление ретро-видеоплеером mplayer.exe
+    function formatVideoTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      var total = Math.floor(sec);
+      var m = Math.floor(total / 60);
+      var s = total % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function onVideoSourceMissing() {
+      var ph = document.getElementById('videoPlaceholder');
+      if (ph) ph.classList.remove('hidden');
+    }
+
+    function togglePlayPromoVideo() {
+      var vid = document.getElementById('promoVideo');
+      var btn = document.getElementById('btnPlayPause');
+      var ph = document.getElementById('videoPlaceholder');
+      if (!vid || !btn) return;
+
+      if (vid.paused) {
+        vid.play().then(function () {
+          if (ph) ph.classList.add('hidden');
+          btn.innerText = '❚❚ Pause';
+        }).catch(function () {
+          showSysNotice('Положи promo.mp4 в репо или нажми «Загрузить ролик».');
+        });
+      } else {
+        pausePromoVideo();
+      }
+    }
+
+    function pausePromoVideo() {
+      var vid = document.getElementById('promoVideo');
+      var btn = document.getElementById('btnPlayPause');
+      if (vid) vid.pause();
+      if (btn) btn.innerText = '▶ Play';
+    }
+
+    function stopPromoVideo() {
+      var vid = document.getElementById('promoVideo');
+      var btn = document.getElementById('btnPlayPause');
+      var scr = document.getElementById('videoScrubber');
+      if (vid) {
+        vid.pause();
+        try { vid.currentTime = 0; } catch (e) {}
+      }
+      if (scr) scr.value = 0;
+      syncVideoScrubber();
+      if (btn) btn.innerText = '▶ Play';
+    }
+
+    function onVideoEnded() {
+      var btn = document.getElementById('btnPlayPause');
+      if (btn) btn.innerText = '▶ Play';
+    }
+
+    function syncVideoScrubber() {
+      var vid = document.getElementById('promoVideo');
+      var scr = document.getElementById('videoScrubber');
+      var clock = document.getElementById('videoClock');
+      if (!vid) return;
+
+      if (clock) {
+        clock.innerText = formatVideoTime(vid.currentTime);
+      }
+      if (scr && vid.duration && isFinite(vid.duration) && vid.duration > 0) {
+        scr.value = Math.round((vid.currentTime / vid.duration) * 1000);
+      }
+    }
+
+    function scrubPromoVideo(val) {
+      var vid = document.getElementById('promoVideo');
+      if (!vid || !vid.duration || !isFinite(vid.duration) || vid.duration <= 0) return;
+      vid.currentTime = (Number(val) / 1000) * vid.duration;
+      syncVideoScrubber();
+    }
+
+    function loadLocalPromoVideo(input) {
+      if (!input || !input.files || !input.files[0]) return;
+      var file = input.files[0];
+      var vid = document.getElementById('promoVideo');
+      var ph = document.getElementById('videoPlaceholder');
+      var btn = document.getElementById('btnPlayPause');
+      if (!vid) return;
+
+      var url = URL.createObjectURL(file);
+      vid.src = url;
+      if (ph) ph.classList.add('hidden');
+      vid.play().then(function () {
+        if (btn) btn.innerText = '❚❚ Pause';
+      }).catch(function () {});
     }
   </script>
 </body>
