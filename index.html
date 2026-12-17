@@ -37,7 +37,7 @@
       -webkit-font-smoothing: none;
     }
 
-    /* Обои рабочего стола: сначала пробуем wallpaper.jpg из корня репозитория */
+    /* Обои рабочего стола: сначала пробуем IMG_1314.jpeg из корня репозитория */
     .w95-wallpaper {
       position: fixed;
       inset: 0;
@@ -50,7 +50,7 @@
       pointer-events: none;
     }
 
-    /* Фолбэк, если wallpaper.jpg ещё не загружен в репо */
+    /* Фолбэк, если IMG_1314.jpeg ещё не загружен в репо */
     .w95-wallpaper.is-fallback {
       background-image:
         linear-gradient(180deg, rgba(16, 86, 176, 0.72) 0%, rgba(115, 178, 224, 0.55) 58%, rgba(44, 118, 28, 0.85) 58.5%, rgba(28, 86, 16, 0.95) 100%);
@@ -387,10 +387,10 @@
 </head>
 <body class="relative min-h-screen flex flex-col">
 
-  <!-- Обои Windows 95 (подтягивают wallpaper.jpg из корня репозитория) -->
+  <!-- Обои Windows 95 (подтягивают IMG_1314.jpeg из корня репозитория) -->
   <div id="w95Wallpaper" class="w95-wallpaper is-fallback"></div>
   <img
-    src="wallpaper.jpg"
+    src="IMG_1314.jpeg"
     alt=""
     class="hidden"
     onload="document.getElementById('w95Wallpaper').classList.remove('is-fallback');"
@@ -399,7 +399,7 @@
 
   <div id="tgSpacer" class="tg-top-spacer"></div>
 
-  <!-- Верхнее окно логотипа и статуса (подтягивает logo.png из корня репозитория) -->
+  <!-- Верхнее окно логотипа и статуса (подтягивает IMG_1357.png из корня репозитория) -->
   <header class="relative z-10 w-full max-w-xl mx-auto px-2.5 pt-2.5 pb-1.5">
     <div class="w95-console-window">
       <div class="w95-titlebar">
@@ -416,7 +416,7 @@
       <div class="p-2.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-11 h-11 bg-[#080808] border border-[#808080] flex items-center justify-center shrink-0 overflow-hidden">
-            <!-- Фолбэк-логотип, если logo.png ещё не закинут в репо -->
+            <!-- Фолбэк-логотип, если IMG_1357.png ещё не закинут в репо -->
             <svg id="fallbackLogoSvg" viewBox="0 0 24 24" class="w-9 h-9 block" shape-rendering="crispEdges">
               <rect x="6" y="2" width="12" height="1" fill="#C0C0C0"/>
               <rect x="4" y="3" width="2" height="1" fill="#C0C0C0"/>
@@ -434,7 +434,7 @@
               <rect x="15" y="3" width="1" height="18" fill="#2A56FF"/>
               <polygon points="14,12 14,21 16.5,19 18.5,22 20,21 18,18 21,18" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
             </svg>
-            <!-- Основной логотип из репозитория: logo.png -->
+            <!-- Основной логотип из репозитория: IMG_1357.png -->
             <img
               src="IMG_1357.png"
               alt="Logo"
