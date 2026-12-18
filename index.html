@@ -686,92 +686,111 @@
 
           <div class="w95-sunken p-3 mb-4 bg-[#C0C0C0]">
             <label class="flex items-start gap-2 text-xs text-[#000000] leading-snug cursor-pointer select-none">
-              <input
-                type="checkbox"
-                id="agreeTerms"
-                onchange="togglePayButtonState()"
-                class="w-4 h-4 mt-0.5 accent-[#000080] shrink-0 cursor-pointer"
-              >
+              <input type="checkbox" id="agreeTerms" onchange="togglePayButtonState()" class="w-4 h-4 mt-0.5 accent-[#000080] shrink-0 cursor-pointer">
               <span>
-                Я принимаю условия
+                Я ознакомлен с
                 <span
                   class="text-[#000080] font-bold underline cursor-pointer"
-                  onclick="goToStep3(event)"
-                >Пользовательского соглашения</span>.
+                  onclick="goToStep3(event, 2)"
+                >описанием проекта, терминами и правилами сообщества (terms.txt)</span>.
               </span>
             </label>
           </div>
 
-          <button
-            type="button"
-            id="mainPayBtn"
-            class="w95-btn-primary is-disabled w-full py-2.5 px-4 text-sm font-bold"
-            onclick="handlePayAction()"
-            disabled
-          >
+          <button type="button" id="mainPayBtn" class="w95-btn-primary is-disabled w-full py-2.5 px-4 text-sm font-bold" onclick="handlePayAction()" disabled>
             Оплатить 5 000 ₽
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ШАГ 3: ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ -->
+    <!-- ШАГ 3: О ПРОЕКТЕ, ТЕРМИНЫ И ПРАВИЛА -->
     <section id="step-3" class="page-step">
       <div class="mb-2">
         <button
           type="button"
           class="w95-btn px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1"
-          onclick="goToStep2()"
+          onclick="goBackFromStep3()"
         >
-          <span>← Вернуться к оплате</span>
+          <span id="termsBackLabel">← Вернуться назад</span>
         </button>
       </div>
 
       <div class="w95-window">
         <div class="w95-titlebar">
-          <span class="text-xs font-bold truncate">eula.txt — Пользовательское соглашение</span>
+          <span class="text-xs font-bold truncate">terms.txt — О проекте хуцпа.sys и правила</span>
           <div class="w95-cap-group">
-            <span class="w95-cap-btn" onclick="goToStep2()">_</span>
+            <span class="w95-cap-btn" onclick="goBackFromStep3()">_</span>
             <span class="w95-cap-btn">□</span>
-            <span class="w95-cap-btn" onclick="goToStep2()">×</span>
+            <span class="w95-cap-btn" onclick="goBackFromStep3()">×</span>
           </div>
         </div>
 
         <div class="p-3.5 sm:p-4">
           <h1 class="text-lg sm:text-xl font-bold text-[#000000] mb-3">
-            Пользовательское соглашение
+            О проекте хуцпа.sys: термины, содержание и правила
           </h1>
 
           <div class="w95-field-box p-3 space-y-3 text-xs sm:text-sm text-[#000000] leading-relaxed">
-            <p class="m-0">
-              Нажимая кнопку «Оплатить», Пользователь соглашается с тем, что в случае технического сбоя сети TON или TRC-20 его физическое тело переходит в бессрочную аренду ПАО «Ростелеком» для использования в качестве пассивного ретранслятора сигнала 5G.
-            </p>
-            <p class="m-0">
-              Пользователь безоговорочно признает свое лицо общественным достоянием и дает согласие на генерацию дипфейков, где он рекламирует курсы успешного успеха, микрозаймы под 900% годовых или плачет под грустный фонк. Право оспаривания внешности аннулируется.
-            </p>
-            <p class="m-0">
-              Совершая акцепт оферты и переходя к процедуре транзакции, Пользователь добровольно, полностью и безоговорочно признает себя гоем. Данный процессуальный статус наделяет Пользователя исключительной обязанностью своевременно оплачивать тарифные периоды, не задавать лишних вопросов и неукоснительно соблюдать все указания Ребе. Любые попытки оспорить статус юридической силы не имеют.
-            </p>
-            <p class="m-0">
-              Даю безоговорочное согласие на то, чтобы Янцен Евгений Равилевич, далее именуемый Ребе, продал абсолютно любые мои персональные и биометрические данные на любых теневых форумах в даркнете по рыночному курсу Monero. Попытка любого протеста карается изгнанием.
-            </p>
-            <p class="m-0">
-              Пользователь выражает полное согласие на получение ежедневной маркетинговой рассылки и персональных посланий от Ребе непосредственно во сне (фаза быстрого сна, REM-фаза). Отписаться от сонных видений невозможно.
-            </p>
+            <div class="space-y-1.5">
+              <h2 class="text-sm sm:text-base font-bold m-0">1. О чём этот проект на самом деле</h2>
+              <p class="m-0">
+                <span class="mono-ui font-bold">хуцпа.sys</span> — это авторский образовательно-аналитический клуб и медиапроект, посвящённый построению личного бренда, блогингу, сторителлингу, маркетингу и психологии комьюнити.
+              </p>
+              <p class="m-0">Внутри закрытого канала разбираются практические и прикладные темы:</p>
+              <ul class="list-disc pl-5 space-y-1 m-0">
+                <li><strong>Медиапсихология и мифодизайн:</strong> как формируется узнаваемый образ автора в соцсетях, как работают архетипы, драматургия роликов и виральные сюжеты.</li>
+                <li><strong>Архитектура сообществ:</strong> как объединять людей вокруг общих интересов, выстраивать живую коммуникацию в чатах, поддерживать вовлечение и органический рост аудитории.</li>
+                <li><strong>Позиционирование и самореализация:</strong> как избавиться от страха публичности, перестать копировать чужие шаблоны и упаковать собственный опыт и характер в авторский медиапроект.</li>
+                <li><strong>Аналитика и разборы:</strong> критический анализ известных медиакампаний, брендов, исторических и культурных кейсов, а также принципов работы внимания в цифровой среде.</li>
+              </ul>
+            </div>
+
+            <div class="space-y-1.5">
+              <h2 class="text-sm sm:text-base font-bold m-0">2. Словарь терминов (метафоры и проф. сленг)</h2>
+              <p class="m-0">
+                В материалах и описаниях проекта используются выразительные термины из маркетинга, социологии и медиаанализа. В контексте <span class="mono-ui font-bold">хуцпа.sys</span> они имеют исключительно светский, творческий и прикладной смысл:
+              </p>
+              <ul class="list-disc pl-5 space-y-1 m-0">
+                <li><strong>«Культ» / «секта»</strong> — ироничная метафора лояльного фан-клуба, сплочённого интернет-сообщества или аудитории вокруг сильного личного бренда (по аналогии с «культовым кино», «культом бренда» или фан-базами артистов).</li>
+                <li><strong>«Вербовка»</strong> — привлечение и удержание внимания читателей и зрителей через контент, сторителлинг и ценность блога.</li>
+                <li><strong>«PSYOP» (псиоп)</strong> — разговорное обозначение работы со смыслами, инфоповодами, креативной подачей и бренд-легендами в социальных сетях.</li>
+                <li><strong>«Эгрегор»</strong> — собирательный образ общего настроения, культуры и атмосферы внутри онлайн-сообщества.</li>
+              </ul>
+              <p class="m-0">
+                Ни один из этих терминов не имеет отношения к религии, вероучениям, миссионерской деятельности, политическому активизму или воздействию на психическое здоровье.
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <h2 class="text-sm sm:text-base font-bold m-0">3. Позиция автора и границы допустимого</h2>
+              <p class="m-0">Проект создан строго в рамках светского законодательства, включая законы Республики Узбекистан.</p>
+              <ul class="list-disc pl-5 space-y-1 m-0">
+                <li><span class="mono-ui font-bold">хуцпа.sys</span> <strong>не является</strong> религиозной, политической, сектантской или деструктивной организацией.</li>
+                <li>Автор не ставит перед собой цели мошенничества, обмана, причинения вреда или вовлечения кого-либо в противоправные схемы и прямо осуждает любые формы деструктивной деятельности, экстремизма, манипуляций во вред человеку и финансового обмана.</li>
+                <li>Все материалы носят информационно-аналитический характер. Участник самостоятельно и осознанно принимает решения, как применять знания в своём блоге и творчестве.</li>
+              </ul>
+            </div>
+
+            <div class="space-y-1.5">
+              <h2 class="text-sm sm:text-base font-bold m-0">4. Правила сообщества и модерация</h2>
+              <p class="m-0">
+                Внутри клуба действует жёсткая модерация. Любые попытки использовать площадку или терминологию проекта для пропаганды деструктивных идей, религии, политики, мошеннических схем, давления на людей или нарушения закона ведут к немедленной блокировке и исключению из сообщества без возврата оплаты.
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
             class="w95-btn-primary w-full py-2.5 px-4 text-sm font-bold mt-4"
-            onclick="goToStep2()"
+            onclick="goBackFromStep3()"
           >
-            Вернуться к оплате
+            <span id="termsBackBtnText">Вернуться назад</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Нижнее окно: ретро-видеоплеер Windows 95 под ролик -->
     <section aria-label="Видеоплеер" class="w95-window">
       <div class="w95-titlebar">
         <span class="text-xs font-bold truncate">mplayer.exe — Media Player [хуцпа_promo.mp4]</span>
@@ -940,22 +959,26 @@
       </article>
     </section>
 
+    <!-- Ссылка на правовую информацию внизу на фоне рабочего стола -->
+    <div class="pt-1 pb-2 text-center">
+      <button
+        type="button"
+        onclick="goToStep3(event, 1)"
+        class="text-[11px] sm:text-xs text-white/95 underline hover:text-[#C6FF00] bg-black/35 px-2.5 py-1 border border-white/25 cursor-pointer"
+      >
+        О проекте, глоссарий терминов и правила (terms.txt)
+      </button>
+    </div>
+
   </main>
 
-  <!-- Меню «Пуск» -->
   <div id="w95StartMenu" class="w95-start-menu w95-window">
     <div class="flex">
       <div class="w95-start-banner">Windows95</div>
       <div class="flex-1 p-1.5 space-y-1">
-        <button type="button" class="w95-btn w-full text-left px-2 py-1.5 text-xs font-bold" onclick="goToStep1(); toggleStartMenu(false);">
-          1. Тарифы
-        </button>
-        <button type="button" class="w95-btn w-full text-left px-2 py-1.5 text-xs font-bold" onclick="goToStep2(); toggleStartMenu(false);">
-          2. Оплата
-        </button>
-        <button type="button" class="w95-btn w-full text-left px-2 py-1.5 text-xs font-bold" onclick="goToStep3(); toggleStartMenu(false);">
-          3. Соглашение
-        </button>
+        <button type="button" class="w95-btn w-full text-left px-2 py-1.5 text-xs font-bold" onclick="goToStep1(); toggleStartMenu(false);">1. Тарифы</button>
+        <button type="button" class="w95-btn w-full text-left px-2 py-1.5 text-xs font-bold" onclick="goToStep2(); toggleStartMenu(false);">2. Оплата</button>
+        <button type="button" class="w95-btn w-full text-left px-2 py-1.5 text-xs font-bold" onclick="goToStep3(event, 1); toggleStartMenu(false);">3. О проекте (terms.txt)</button>
       </div>
     </div>
   </div>
@@ -1075,8 +1098,8 @@
     var currentRub = 5000;
     var currentUsd = 59.5;
     var currentMethod = 'card_ru';
+    var lastStepBeforeTerms = 1;
 
-    // Мультивалютные ссылки Lava.top
     var LAVA_LINKS = {
       '1m': 'https://app.lava.top/products/16c9e2ef-46d1-4229-8449-684ffda801d9/17b3f384-a76a-45eb-ae24-044a17a0f214',
       '3m': 'https://app.lava.top/products/16c9e2ef-46d1-4229-8449-684ffda801d9/17b3f384-a76a-45eb-ae24-044a17a0f214',
@@ -1147,29 +1170,29 @@
 
       togglePayButtonState();
 
-      if (tg && tg.BackButton) {
-        tg.BackButton.show();
-        tg.BackButton.onClick(goToStep1);
+    function goToStep3(e, fromStep) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      lastStepBeforeTerms = (fromStep === 2 || fromStep === 1) ? fromStep : 1;
+      var backLabel = document.getElementById('termsBackLabel');
+      var backBtnText = document.getElementById('termsBackBtnText');
+      if (lastStepBeforeTerms === 2) {
+        if (backLabel) backLabel.innerText = '← Вернуться к оплате';
+        if (backBtnText) backBtnText.innerText = 'Вернуться к оплате';
+      } else {
+        if (backLabel) backLabel.innerText = '← На главную';
+        if (backBtnText) backBtnText.innerText = 'Вернуться на главную';
       }
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      toggleStartMenu(false); hideAllSteps();
+      document.getElementById('step-3').classList.add('active');
+      setTaskbarTitle('terms.txt — О проекте и правила');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goBackFromStep3); }
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
     }
 
-    function goToStep3(e) {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      toggleStartMenu(false);
-      hideAllSteps();
-      document.getElementById('step-3').classList.add('active');
-      setTaskbarTitle('eula.txt — Соглашение');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      if (tg && tg.BackButton) {
-        tg.BackButton.show();
-        tg.BackButton.onClick(goToStep2);
-      }
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    function goBackFromStep3() {
+      if (lastStepBeforeTerms === 2) goToStep2();
+      else goToStep1();
     }
 
     function selectMethod(method, el) {
@@ -1180,41 +1203,41 @@
         row.classList.remove('selected');
         var dot = row.querySelector('.method-dot');
         if (dot) dot.style.backgroundColor = 'transparent';
-      });
+    function goToStep3(e, returnTo) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      step3ReturnTo = returnTo || 'step-2';
 
-      if (el) {
-        el.classList.add('selected');
-        var activeDot = el.querySelector('.method-dot');
-        if (activeDot) activeDot.style.backgroundColor = '#000000';
+      var topBtn = document.getElementById('step3BackTopBtn');
+      var bottomBtn = document.getElementById('step3BackBottomBtn');
+      if (step3ReturnTo === 'step-1') {
+        if (topBtn) topBtn.innerHTML = '<span>← Назад</span>';
+        if (bottomBtn) bottomBtn.innerText = '← Назад';
+      } else {
+        if (topBtn) topBtn.innerHTML = '<span>← Вернуться к оплате</span>';
+        if (bottomBtn) bottomBtn.innerText = 'Вернуться к оплате';
       }
 
-      togglePayButtonState();
+      toggleStartMenu(false);
+      hideAllSteps();
+      document.getElementById('step-3').classList.add('active');
+      setTaskbarTitle('terms.txt — О проекте и правила');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tg && tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(returnFromStep3);
+      }
       if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
     }
 
-    function togglePayButtonState() {
-      var agree = document.getElementById('agreeTerms').checked;
-      var btn = document.getElementById('mainPayBtn');
-
-      var priceText = '';
-      var usdFormatted = currentUsd.toFixed(2).replace(/\.00$/, '');
-
-      if (currentMethod === 'card_foreign') {
-        priceText = usdFormatted + ' $';
-      } else if (currentMethod === 'usdt') {
-        priceText = usdFormatted + ' USDT';
+    function returnFromStep3() {
+      if (step3ReturnTo === 'step-1') {
+        goToStep1();
       } else {
-        priceText = currentRub.toLocaleString('ru-RU') + ' ₽';
-      }
-
-      if (agree) {
-        btn.classList.remove('is-disabled');
-        btn.removeAttribute('disabled');
-        btn.innerText = 'Оплатить ' + priceText;
-      } else {
-        btn.classList.add('is-disabled');
-        btn.setAttribute('disabled', 'true');
-        btn.innerText = 'Оплатить ' + priceText;
+        goToStep2();
       }
     }
 
