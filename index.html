@@ -1170,8 +1170,18 @@
 
       togglePayButtonState();
 
+      if (tg && tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(goToStep1);
+      }
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    }
+
     function goToStep3(e, fromStep) {
-      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       lastStepBeforeTerms = (fromStep === 2 || fromStep === 1) ? fromStep : 1;
       var backLabel = document.getElementById('termsBackLabel');
       var backBtnText = document.getElementById('termsBackBtnText');
@@ -1182,11 +1192,15 @@
         if (backLabel) backLabel.innerText = '← На главную';
         if (backBtnText) backBtnText.innerText = 'Вернуться на главную';
       }
-      toggleStartMenu(false); hideAllSteps();
+      toggleStartMenu(false);
+      hideAllSteps();
       document.getElementById('step-3').classList.add('active');
       setTaskbarTitle('terms.txt — О проекте и правила');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goBackFromStep3); }
+      if (tg && tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(goBackFromStep3);
+      }
       if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
     }
 
@@ -1203,41 +1217,41 @@
         row.classList.remove('selected');
         var dot = row.querySelector('.method-dot');
         if (dot) dot.style.backgroundColor = 'transparent';
-    function goToStep3(e, returnTo) {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      step3ReturnTo = returnTo || 'step-2';
+      });
 
-      var topBtn = document.getElementById('step3BackTopBtn');
-      var bottomBtn = document.getElementById('step3BackBottomBtn');
-      if (step3ReturnTo === 'step-1') {
-        if (topBtn) topBtn.innerHTML = '<span>← Назад</span>';
-        if (bottomBtn) bottomBtn.innerText = '← Назад';
-      } else {
-        if (topBtn) topBtn.innerHTML = '<span>← Вернуться к оплате</span>';
-        if (bottomBtn) bottomBtn.innerText = 'Вернуться к оплате';
+      if (el) {
+        el.classList.add('selected');
+        var activeDot = el.querySelector('.method-dot');
+        if (activeDot) activeDot.style.backgroundColor = '#000000';
       }
 
-      toggleStartMenu(false);
-      hideAllSteps();
-      document.getElementById('step-3').classList.add('active');
-      setTaskbarTitle('terms.txt — О проекте и правила');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      if (tg && tg.BackButton) {
-        tg.BackButton.show();
-        tg.BackButton.onClick(returnFromStep3);
-      }
+      togglePayButtonState();
       if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
     }
 
-    function returnFromStep3() {
-      if (step3ReturnTo === 'step-1') {
-        goToStep1();
+    function togglePayButtonState() {
+      var agree = document.getElementById('agreeTerms').checked;
+      var btn = document.getElementById('mainPayBtn');
+
+      var priceText = '';
+      var usdFormatted = currentUsd.toFixed(2).replace(/\.00$/, '');
+
+      if (currentMethod === 'card_foreign') {
+        priceText = usdFormatted + ' $';
+      } else if (currentMethod === 'usdt') {
+        priceText = usdFormatted + ' USDT';
       } else {
-        goToStep2();
+        priceText = currentRub.toLocaleString('ru-RU') + ' ₽';
+      }
+
+      if (agree) {
+        btn.classList.remove('is-disabled');
+        btn.removeAttribute('disabled');
+        btn.innerText = 'Оплатить ' + priceText;
+      } else {
+        btn.classList.add('is-disabled');
+        btn.setAttribute('disabled', 'true');
+        btn.innerText = 'Оплатить ' + priceText;
       }
     }
 
